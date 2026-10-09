@@ -24,11 +24,11 @@ function initMagicWand() {
   let frame = 0;
   let visible = true;
   function scheduleRender() {
-    if (!frame && visible && !document.hidden && imgLoaded) frame = requestAnimationFrame(render);
+    if (!frame && visible && !document.hidden && imgLoaded && width && height) frame = requestAnimationFrame(render);
   }
   const img = new Image();
 
-  let width, height; // canvas dimensions
+  let width = 0, height = 0; // canvas dimensions
   let sizeKey = '';
   let offCanvas, offCtx;
   let grid; // Exact luminance values; tissue classification uses the same threshold.
@@ -44,6 +44,7 @@ function initMagicWand() {
   let touchUntil = 0;
   let touchActive = false;
   let gridW, gridH;
+  let gridReady = false;
 
   // State
   let highlights = new Map(); // One fading highlight per analysis pixel.
@@ -58,14 +59,7 @@ function initMagicWand() {
   const DWELL_MOVE_TOLERANCE = 30; // px
 
   // 1. Otsu Thresholding
-  function computeOtsu(data) {
-    const histogram = new Array(256).fill(0);
-    for (let i = 0; i < data.length; i += 4) {
-      const r = data[i], g = data[i+1], b = data[i+2];
-      const lum = Math.round(0.299 * r + 0.587 * g + 0.114 * b);
-      histogram[lum]++;
-    }
-    const total = data.length / 4;
+  function computeOtsu(histogram, total) {
     let sum = 0;
     for (let i = 0; i < 256; i++) sum += i * histogram[i];
     let sumB = 0, wB = 0, wF = 0;
@@ -105,16 +99,31 @@ function initMagicWand() {
 
     const imageData = offCtx.getImageData(0, 0, w, h);
     const data = imageData.data;
-    threshold = computeOtsu(data);
-
     gridW = w;
     gridH = h;
     grid = new Float64Array(w * h);
     visited = new Uint32Array(w * h);
-    for (let i = 0; i < grid.length; i++) {
-      const idx = i * 4;
-      grid[i] = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
+    const histogram = new Uint32Array(256);
+    let cursor = 0;
+    function analyzeChunk() {
+      // Bound each slice, instead of blocking input for one full 1.5M-pixel pass.
+      const end = Math.min(cursor + 32768, grid.length);
+      for (; cursor < end; cursor++) {
+        const idx = cursor * 4;
+        const lum = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
+        grid[cursor] = lum;
+        histogram[Math.round(lum)]++;
+      }
+      if (cursor < grid.length) {
+        setTimeout(analyzeChunk, 0);
+      } else {
+        threshold = computeOtsu(histogram, grid.length);
+        gridReady = true;
+        if (touchActive && touchUntil === Infinity) touchUntil = performance.now() + 1200;
+        scheduleRender();
+      }
     }
+    analyzeChunk();
   }
 
   // Mouse interactivity
@@ -133,7 +142,7 @@ function initMagicWand() {
     }
     if (mouse.x < -9000) selectionLimit = 0;
     touchActive = e.pointerType === 'touch';
-    touchUntil = touchActive ? performance.now() + 1200 : 0;
+    touchUntil = touchActive ? (gridReady ? performance.now() + 1200 : Infinity) : 0;
     mouse.x = nx;
     mouse.y = ny;
     scheduleRender();
@@ -144,12 +153,14 @@ function initMagicWand() {
     touchUntil = 0;
     touchActive = false;
   }
+  // Prepare only when someone approaches the interactive hero, not on every visit.
+  hero.addEventListener('pointerenter', initGrid, { passive: true });
   hero.addEventListener('pointermove', updatePointer, { passive: true });
   hero.addEventListener('pointerdown', updatePointer, { passive: true });
   hero.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') releasePointer(); }, { passive: true });
   hero.addEventListener('pointercancel', releasePointer, { passive: true });
   hero.addEventListener('pointerup', e => {
-    if (e.pointerType === 'touch') { touchUntil = performance.now() + 1200; scheduleRender(); }
+    if (e.pointerType === 'touch') { touchUntil = gridReady ? performance.now() + 1200 : Infinity; scheduleRender(); }
   }, { passive: true });
 
   function triggerFloodFill(sx, sy, limit, tolerance = 50, allowFallback = true) {
@@ -229,14 +240,15 @@ function initMagicWand() {
   }
 
 
-  function resize() {
+  function resize(nextWidth = width, nextHeight = height) {
+    if (!nextWidth || !nextHeight) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const nextSizeKey = `${hero.clientWidth}:${hero.clientHeight}:${dpr}:${img.naturalWidth}`;
+    const nextSizeKey = `${nextWidth}:${nextHeight}:${dpr}:${img.naturalWidth}`;
     if (nextSizeKey === sizeKey) return;
     sizeKey = nextSizeKey;
     backgroundDirty = true;
-    width = hero.clientWidth;
-    height = hero.clientHeight;
+    width = nextWidth;
+    height = nextHeight;
     // Set canvas resolution to match screen
     canvas.width = width * dpr;
     canvas.height = height * dpr;
@@ -285,7 +297,7 @@ function initMagicWand() {
     if (touchActive && now > touchUntil) releasePointer();
 
     // Continuous Wand Trigger
-    if (imgLoaded && offCanvas && mouse.x > -9000 && now - lastFill >= 50) {
+    if (imgLoaded && gridReady && mouse.x > -9000 && now - lastFill >= 50) {
        const { scale, offsetX, offsetY } = renderParams;
        const imgX = (mouse.x - offsetX) / scale;
        const imgY = (mouse.y - offsetY) / scale;
@@ -351,7 +363,11 @@ function initMagicWand() {
   }
 
   window.addEventListener('resize', () => { resize(); scheduleRender(); });
-  new ResizeObserver(() => { resize(); scheduleRender(); }).observe(hero);
+  new ResizeObserver(([entry]) => {
+    const box = entry.borderBoxSize[0];
+    resize(box.inlineSize, box.blockSize);
+    scheduleRender();
+  }).observe(hero);
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     if (!visible) { mouse.x = -9999; highlights.clear(); selection = []; selectionLimit = 0; }
@@ -370,8 +386,6 @@ function initMagicWand() {
     imgLoaded = true;
     resize();
     scheduleRender();
-    if ('requestIdleCallback' in window) requestIdleCallback(initGrid, { timeout: 2000 });
-    else setTimeout(initGrid, 200);
   };
   img.src = '/images/wsi_big.webp';
 }
@@ -408,7 +422,12 @@ function initScrollspy() {
     sections.forEach(s => { if (s.offsetTop <= scrollY) currentId = s.id; });
     if (currentId === activeId) return;
     activeId = currentId;
-    links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === `#${currentId}`));
+    links.forEach(l => {
+      const active = l.getAttribute('href') === `#${currentId}`;
+      l.classList.toggle('active', active);
+      if (active) l.setAttribute('aria-current', 'location');
+      else l.removeAttribute('aria-current');
+    });
   };
   window.addEventListener('scroll', () => {
     if (!pending) { pending = true; requestAnimationFrame(onScroll); }

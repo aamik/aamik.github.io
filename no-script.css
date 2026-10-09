@@ -1,0 +1,21 @@
+/* Keep navigation usable when scripting is unavailable. */
+html:not(.js) .nav { position: relative; }
+html:not(.js) .nav__inner { flex-wrap: wrap; padding-block: 0.75rem; }
+html:not(.js) .nav__hamburger, html:not(.js) .nav__theme-toggle { display: none !important; }
+html:not(.js) .hero::before {
+  content: ''; position: absolute; inset: 0;
+  background: url('/images/wsi_big.webp') center / cover;
+  opacity: 0.4; filter: contrast(1.1);
+}
+html:not(.js) .hero__role, html:not(.js) .hero__name,
+html:not(.js) .hero__desc, html:not(.js) .hero__cta {
+  animation: none; opacity: 1; transform: none;
+}
+html:not(.js) [data-email-link], html:not(.js) [data-telegram-link] { display: none; }
+@media (max-width: 768px) {
+  html:not(.js) .nav__links {
+    position: static; flex-direction: row; flex-wrap: wrap;
+    transform: none; opacity: 1; visibility: visible;
+    padding: 0.5rem 0; backdrop-filter: none; border: 0;
+  }
+}
