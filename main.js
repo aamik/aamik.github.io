@@ -464,12 +464,8 @@ function initHamburger() {
 function initThemeToggle() {
   const btn = document.querySelector('.nav__theme-toggle');
   if (!btn) return;
-  let stored;
-  try { stored = localStorage.getItem('theme'); } catch { /* Storage may be disabled. */ }
-  if (stored === 'dark') {
-    document.documentElement.setAttribute('data-theme', 'dark');
-  }
-  btn.setAttribute('aria-pressed', String(stored === 'dark'));
+  const initialDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  btn.setAttribute('aria-pressed', String(initialDark));
   btn.addEventListener('click', () => {
     const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
     const next = isDark ? 'light' : 'dark';
@@ -486,19 +482,6 @@ function hideIfMissing(selector, value) {
   });
 }
 
-function initClickableCards() {
-  document.querySelectorAll('.card--link').forEach(card => {
-    const link = card.querySelector('.card__link');
-    if (!link) return;
-
-    card.addEventListener('click', e => {
-      const target = e.target.nodeType === Node.TEXT_NODE ? e.target.parentElement : e.target;
-      if (target && target.closest('a, button')) return;
-      window.open(link.href, link.target || '_self', 'noopener,noreferrer');
-    });
-  });
-}
-
 // ─── Init ───
 document.addEventListener('DOMContentLoaded', () => {
   initMagicWand();
@@ -506,7 +489,6 @@ document.addEventListener('DOMContentLoaded', () => {
   initScrollspy();
   initHamburger();
   initThemeToggle();
-  initClickableCards();
 
   // Handwritten notebook date, auto-set to today
   const dateEl = document.querySelector('.section__date');

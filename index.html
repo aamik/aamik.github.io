@@ -36,7 +36,15 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500&family=Spectral:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
     rel="stylesheet" />
-  <script>document.documentElement.classList.add('js');</script>
+  <script>
+    document.documentElement.classList.add('js');
+    try {
+      var t = localStorage.getItem('theme');
+      if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    } catch (e) {}
+  </script>
   <link rel="stylesheet" href="/no-script.css" />
   <link rel="stylesheet" href="/style.css" />
 </head>
@@ -48,7 +56,7 @@
   <nav id="nav" class="nav" aria-label="Main navigation">
     <div class="nav__inner">
       <a href="#hero" class="nav__logo"><img src="/images/favicon-32.png" alt="" width="32" height="31"
-          style="width: 1.2em; height: auto; vertical-align: middle; margin-right: 4px;" /> <span>AM</span></a>
+          class="nav__logo-icon" /> <span>AM</span></a>
       <button class="nav__hamburger" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav-links">
         <span></span><span></span><span></span>
       </button>
@@ -103,7 +111,7 @@
             <div class="hero__accent-line" aria-hidden="true"></div>
           </div>
 
-          <p class="hero__desc" id="typewriter">
+          <p class="hero__desc">
             I build machine learning systems for medical imaging and understand the biology behind them.
           </p>
 
@@ -188,7 +196,7 @@
     </section>
 
     <!-- ═══════════ THESIS ═══════════ -->
-    <section id="thesis" class="section" data-reveal>
+    <section id="thesis" class="section section--alt" data-reveal>
       <div class="container">
         <p class="section__kicker">Master's Thesis · Research in progress · 2026</p>
         <h2 class="section__title">Computational Pathology Research</h2>
@@ -216,11 +224,11 @@
 
           <p class="thesis-feature__body">
             <strong>Can a model find a small, clinically relevant tissue pattern inside a gigapixel image?</strong>
-            SARIFA describes direct contact between tumor glands or cell clusters and fat cells at the tumor's
-            invasive edge, without intervening reactive tissue. It is
+            SARIFA describes direct contact between tumour cells and adipocytes at the invasive front,
+            without intervening reactive stroma. It is
             <a href="https://pubmed.ncbi.nlm.nih.gov/34638364/">associated with poorer cancer outcomes</a>.
-            My project predicts whether this pattern is present and investigates where it occurs, rather than
-            predicting survival or producing a validated tissue segmentation.
+            My project tests whether the pattern can be detected at patient level from routine H&amp;E slides and
+            examines where the model finds evidence on each slide.
           </p>
 
           <p class="thesis-feature__body">
@@ -237,12 +245,12 @@
               <dd>TCGA colorectal cancer cohort</dd>
             </div>
             <div>
-              <dt>10.5 million tiles, 350 gigabytes</dt>
-              <dd>Complete uncapped tissue field</dd>
+              <dt>10.5 million tiles</dt>
+              <dd>Uncapped TCGA tissue field</dd>
             </div>
             <div>
               <dt>Model comparison</dt>
-              <dd>Simple threshold vs. learned attention</dd>
+              <dd>Fixed top-1% pooling and learned attention</dd>
             </div>
           </dl>
 
@@ -274,17 +282,17 @@
               <h4 class="thesis-aim__title">Inspect the tissue behind a prediction</h4>
               <p class="thesis-aim__body">
                 Tile-score heatmaps and paired attention maps compare model emphasis with pathologist regions.
-                Attention indicates relative weighting, not the probability of SARIFA in a tile. Current
-                finishing work measures annotated area and maximum within-slide SARIFA extent, separately
-                from thresholded model-derived candidate regions.
+                Attention shows how the model weights tiles within a case. The spatial analysis reports
+                pathologist-annotated area and maximum within-slide extent alongside separate measurements
+                of model-derived candidate regions.
               </p>
             </div>
           </div>
-          <br>
           <p class="thesis-feature__body">
-            Fixed top-k pooling of the highest-scoring 1% of tiles achieved <strong>0.85 AUROC</strong>
-            on the internal test set of 33 patients, remaining competitive with learned attention-based
-            pooling (ABMIL). This small-cohort comparison is not independent clinical validation.
+            On the 33-patient internal test set, fixed top-1% pooling achieved <strong>0.85 AUROC</strong>
+            and plain ABMIL achieved <strong>0.81 AUROC</strong> on the same uncapped tile field.
+            Learned attention ranked patients better during development, but that advantage did not carry
+            over to the internal test set. The small test cohort limits the precision of the comparison.
           </p>
 
           <div class="thesis-feature__methods" data-reveal>
@@ -293,7 +301,7 @@
               <div class="thesis-method">
                 <span class="thesis-method__dot"></span>
                 <span><strong>Reproducible comparisons.</strong> Fixed patient splits, hashed inputs and
-                  checkpoints, and stage contracts; uncapped tissue sampling for the main ABMIL comparison.</span>
+                  checkpoints, and stage contracts for the main model comparisons.</span>
               </div>
               <div class="thesis-method">
                 <span class="thesis-method__dot"></span>
@@ -309,14 +317,20 @@
           </div>
 
           <div class="thesis-feature__methods" data-reveal>
-            <h4 class="thesis-feature__methods-title">Next: external Finnish biobank evaluation</h4>
+            <h4 class="thesis-feature__methods-title">External Finnish biobank evaluation in progress</h4>
             <p class="thesis-feature__body">
-              Preparation is in progress for an independent Finnish colorectal cancer biobank cohort of
-              approximately <strong>1,354 patients</strong>. The locked tile-classifier and the aggregation pipeline
-              will
-              be tested on local patients under data-protection restrictions, without using external outcomes to
-              retune
-              the model.
+              I am preparing a multi-server workflow for an independent Finnish colorectal cancer biobank
+              cohort with more than 1,300 matched reference records. The workflow separates CPU preprocessing
+              from GPU inference on shared university servers. It uses scanner pixel-size metadata to match
+              the approximate tissue area of a TCGA training tile before resizing crops from the coarser scans.
+            </p>
+            <p class="thesis-feature__body">
+              The fixed top-1% pilot processed three whole-slide images. I checked that the frozen classifier
+              reproduced reference scores on the server GPU and benchmarked slide reading, image conversion
+              and inference to estimate what a full run would require. Tiles are read in batches, and saved
+              slide results let interrupted jobs resume. The ABMIL pilot and full-cohort evaluation are pending.
+              All biobank processing stays on university infrastructure, with patient reference labels joined
+              only after the full predictions are locked.
             </p>
             <p class="thesis-results__note">Thesis and manuscript in preparation. Research software, not a clinical
               diagnostic tool.</p>
@@ -328,7 +342,7 @@
     </section>
 
     <!-- ═══════════ EXPERIENCE ═══════════ -->
-    <section id="experience" class="section section--alt" data-reveal>
+    <section id="experience" class="section" data-reveal>
       <div class="container">
         <p class="section__kicker">Experience</p>
         <h2 class="section__title">What I Do</h2>
@@ -456,17 +470,15 @@
 
           <!-- AI & Engineering -->
           <div>
-            <p class="section__kicker"
-              style="background: linear-gradient(90deg, var(--accent-tech) 0%, var(--accent-tech) 50%, var(--accent-infra) 75%, var(--accent-infra) 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">
-              Stack</p>
-            <h2 class="section__title section__title--tech">AI &amp; Engineering</h2>
+            <p class="section__kicker section__kicker--tech">Stack</p>
+            <h3 class="section__title section__title--tech">AI &amp; Engineering</h3>
             <div class="pill-grid">
-              <div class="pill pill--tech pill--emphasis" data-reveal><span class="pill__label">Python: PyTorch, DS Stack</span></div>
+              <div class="pill pill--tech pill--emphasis" data-reveal><span class="pill__label">Python &amp; PyTorch</span></div>
               <div class="pill pill--tech pill--emphasis" data-reveal><span class="pill__label">Medical Image Analysis</span></div>
               <div class="pill pill--tech pill--emphasis" data-reveal><span class="pill__label">Computer Vision &amp;
                   Detection</span></div>
               <div class="pill pill--tech pill--emphasis" data-reveal><span class="pill__label">Experiment Tracking · MLOps</span></div>
-              <div class="pill pill--tech pill--secondary" data-reveal><span class="pill__label">Model Observability</span></div>
+              <div class="pill pill--tech pill--secondary" data-reveal><span class="pill__label">Model Evaluation &amp; Error Analysis</span></div>
               <div class="pill pill--tech pill--secondary" data-reveal><span class="pill__label">Data Pipelines & CI/CD</span></div>
               <div class="pill pill--tech pill--secondary" data-reveal><span class="pill__label">AI Agent Systems</span></div>
               <div class="pill pill--infra pill--secondary" data-reveal><span class="pill__label">Linux &amp; Infrastructure</span></div>
@@ -479,8 +491,8 @@
 
           <!-- Biomedical Sciences -->
           <div>
-            <p class="section__kicker" style="color: var(--accent-bio)">Domain</p>
-            <h2 class="section__title section__title--bio">Biomedical</h2>
+            <p class="section__kicker section__kicker--bio">Domain</p>
+            <h3 class="section__title section__title--bio">Biomedical</h3>
             <div class="pill-grid">
               <div class="pill pill--bio pill--emphasis" data-reveal><span class="pill__label">Cell &amp; Molecular Biology
                   Lab</span></div>
@@ -498,8 +510,8 @@
 
           <!-- Analytical Foundations -->
           <div>
-            <p class="section__kicker" style="color: var(--accent-sci)">Method</p>
-            <h2 class="section__title section__title--sci">Analytical Rigour</h2>
+            <p class="section__kicker section__kicker--sci">Method</p>
+            <h3 class="section__title section__title--sci">Analytical Rigour</h3>
             <div class="pill-grid">
               <div class="pill pill--sci pill--emphasis" data-reveal><span class="pill__label">Experimental Design</span></div>
               <div class="pill pill--sci pill--secondary" data-reveal><span class="pill__label">Statistical Analysis</span></div>
@@ -515,7 +527,7 @@
         <!-- Spoken Languages -->
         <div class="skills-langs">
           <p class="section__kicker">Languages</p>
-          <h2 class="section__title">Spoken</h2>
+          <h3 class="section__title">Spoken</h3>
           <div class="pill-grid">
             <div class="pill" data-reveal><span class="pill__label">Finnish</span><span
                 class="pill__level pill__level--native">Native</span></div>
@@ -624,7 +636,7 @@
           </div>
         </div>
         <div class="contact__visual">
-          <img src="/images/flip_single.png" class="contact__accent" width="473" height="466" loading="lazy" decoding="async" aria-hidden="true"
+          <img src="/images/flip_single.webp" class="contact__accent" width="320" height="315" loading="lazy" decoding="async" aria-hidden="true"
             alt="" />
         </div>
       </div>
