@@ -12,6 +12,7 @@ function initMagicWand() {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   const hero = document.getElementById('hero');
+  const hint = hero ? hero.querySelector('.hero__hint') : null;
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   // Colour and opacity affect presentation only; the original tissue mask stays intact.
   const stops = [[35, 75, 190], [20, 175, 210], [250, 215, 75], [215, 45, 45]];
@@ -130,6 +131,7 @@ function initMagicWand() {
   function updatePointer(e) {
     if (!imgLoaded || motion.matches) return;
     if (e.type === 'pointermove' && e.pointerType === 'touch') return;
+    if (hint) hint.classList.add('is-hidden');
     if (!offCanvas) initGrid();
     const rect = hero.getBoundingClientRect();
     const nx = e.clientX - rect.left;

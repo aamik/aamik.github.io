@@ -15,15 +15,18 @@
   <meta property="og:title" content="Aapo Mikkola — Medical AI Engineer & Life Scientist" />
   <meta property="og:description"
     content="Computational pathology research combining tile classification, attention-based learning, and reproducible patient-level evaluation." />
-  <meta property="og:image" content="https://aamik.github.io/images/favicon.png" />
+  <meta property="og:image" content="https://aamik.github.io/images/og-card.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Aapo Mikkola — Medical AI Engineer &amp; Life Scientist, computational pathology portfolio" />
   <meta property="og:url" content="https://aamik.github.io/" />
 
   <!-- Twitter Card -->
-  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Aapo Mikkola — Medical AI Engineer & Life Scientist" />
   <meta name="twitter:description"
     content="Computational pathology research combining tile classification, attention-based learning, and reproducible patient-level evaluation." />
-  <meta name="twitter:image" content="https://aamik.github.io/images/favicon.png" />
+  <meta name="twitter:image" content="https://aamik.github.io/images/og-card.jpg" />
 
   <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png" />
   <link rel="icon" type="image/png" sizes="512x512" href="/images/favicon.png" />
@@ -148,6 +151,9 @@
 
         </div>
       </div>
+      <p class="hero__hint" aria-hidden="true">
+        <span class="hero__hint-dot"></span>Tap background tissue
+      </p>
     </section>
 
     <hr class="hero__rule" />
@@ -223,20 +229,18 @@
           </div>
 
           <p class="thesis-feature__body">
-            <strong>Can a model find a small, clinically relevant tissue pattern inside a gigapixel image?</strong>
-            SARIFA describes direct contact between tumour cells and adipocytes at the invasive front,
-            without intervening reactive stroma. It is
-            <a href="https://pubmed.ncbi.nlm.nih.gov/34638364/">associated with poorer cancer outcomes</a>.
-            My project tests whether the pattern can be detected at patient level from routine H&amp;E slides and
-            examines where the model finds evidence on each slide.
+            <strong>In some patients, SARIFA appears in a single small focus. In others, annotated regions span hundreds of image tiles.</strong>
+            SARIFA occurs where tumour cells directly contact fat cells at the invasive edge of a tumour,
+            without an intervening layer of reactive tissue. It is
+            <a href="https://pubmed.ncbi.nlm.nih.gov/34638364/" target="_blank" rel="noopener noreferrer">associated with poorer cancer outcomes</a>.
+            The thesis examines how to detect SARIFA across this range and measure its extent on routine pathology slides.
           </p>
 
           <p class="thesis-feature__body">
-            I built the Python/PyTorch pipeline from slide preprocessing and pathologist annotations through
-            model training, patient-level evaluation, and spatial review. The central comparison is between a
-            simple rule that averages the highest-scoring 1% of image tiles and a model that learns which tiles
-            to attend to. Both use the same annotation-trained ResNet-50 encoder, allowing the aggregation
-            method to be studied separately from the image representation.
+            I designed and implemented the pipeline, from whole-slide image processing to patient-level
+            evaluation. The study compares two ways to combine evidence across a slide. One averages the
+            highest-scoring 1% of tiles. The other learns how much weight to give each tile. Both use the
+            same frozen ResNet-50 encoder trained with pathologists’ annotations.
           </p>
 
           <dl class="thesis-stats" aria-label="Project scale">
@@ -260,8 +264,9 @@
               <h4 class="thesis-aim__title">Learn from partial annotations</h4>
               <p class="thesis-aim__body">
                 ResNet-50 classifies 512&thinsp;×&thinsp;512-pixel tissue tiles. Annotated positive regions and
-                negative slides provide supervision. Unannotated tissue on positive slides is not assumed
-                negative: it is excluded from the tile loss but retained in the later patient-level models.
+                negative slides provide the positive and negative training examples. Tissue outside the
+                annotations on positive slides can contain further SARIFA. These tiles are excluded from
+                classifier training and retained when scoring the whole slide.
               </p>
             </div>
 
@@ -270,7 +275,7 @@
               <h4 class="thesis-aim__title">Compare fixed and learned pooling</h4>
               <p class="thesis-aim__body">
                 Gated attention-based multiple-instance learning
-                (<a href="https://proceedings.mlr.press/v80/ilse18a.html">ABMIL, Ilse et al.</a>) learns to
+                (<a href="https://proceedings.mlr.press/v80/ilse18a.html" target="_blank" rel="noopener noreferrer">ABMIL, Ilse et al.</a>) learns to
                 weight tile embeddings using patient labels. An annotation-ranking variant additionally
                 encourages annotated positive tiles to receive higher relevance scores than uncertain tissue
                 from the same slide, without labelling that tissue negative.
@@ -281,7 +286,7 @@
               <p class="thesis-aim__number">03 · Interpretation</p>
               <h4 class="thesis-aim__title">Inspect the tissue behind a prediction</h4>
               <p class="thesis-aim__body">
-                Tile-score heatmaps and paired attention maps compare model emphasis with pathologist regions.
+                Tile-score heatmaps show where the classifier detects SARIFA-like tissue.
                 Attention shows how the model weights tiles within a case. The spatial analysis reports
                 pathologist-annotated area and maximum within-slide extent alongside separate measurements
                 of model-derived candidate regions.
@@ -300,18 +305,20 @@
             <div class="thesis-methods-grid">
               <div class="thesis-method">
                 <span class="thesis-method__dot"></span>
-                <span><strong>Reproducible comparisons.</strong> Fixed patient splits, hashed inputs and
-                  checkpoints, and stage contracts for the main model comparisons.</span>
+                <span><strong>Traceable experiments.</strong> Each stage records its inputs, parameters and
+                  outputs. File hashes identify the data and model checkpoints used in each comparison.</span>
               </div>
               <div class="thesis-method">
                 <span class="thesis-method__dot"></span>
-                <span><strong>Pathology-informed evaluation.</strong> Pathologist review, patient-level
-                  error analysis, and spatial checks against annotated tissue.</span>
+                <span><strong>Study design.</strong> The CLAIM reporting checklist informed the documentation
+                  of patient selection, annotations and evaluation. Patients were kept in separate training,
+                  validation and test sets, with model selection completed before test scoring.</span>
               </div>
               <div class="thesis-method">
                 <span class="thesis-method__dot"></span>
-                <span><strong>Practical implementation.</strong> PyTorch, OpenSlide, NumPy, Shapely and
-                  Parquet; reusable embeddings and bounded-memory processing across 10.5 million tiles.</span>
+                <span><strong>Production checks.</strong> The PyTorch and OpenSlide pipeline streams tissue
+                  tiles in batches. Before production, pilot runs checked slide coverage and tested whether
+                  both models reproduced patient scores after a restart on a second server.</span>
               </div>
             </div>
           </div>
@@ -319,22 +326,18 @@
           <div class="thesis-feature__methods" data-reveal>
             <h4 class="thesis-feature__methods-title">External Finnish biobank evaluation in progress</h4>
             <p class="thesis-feature__body">
-              I am preparing a multi-server workflow for an independent Finnish colorectal cancer biobank
-              cohort with more than 1,300 matched reference records. The workflow separates CPU preprocessing
-              from GPU inference on shared university servers. It uses scanner pixel-size metadata to match
-              the approximate tissue area of a TCGA training tile before resizing crops from the coarser scans.
+              The external Finnish colorectal cancer dataset includes more than 2,500 patients.
+              Production scoring is underway for an initial cohort of 1,343. Both models process the
+              same tissue regions, using scanner resolution to match the physical scale used in training.
             </p>
             <p class="thesis-feature__body">
-              The fixed top-1% pilot processed three whole-slide images. I checked that the frozen classifier
-              reproduced reference scores on the server GPU and benchmarked slide reading, image conversion
-              and inference to estimate what a full run would require. Tiles are read in batches, and saved
-              slide results let interrupted jobs resume. The ABMIL pilot and full-cohort evaluation are pending.
-              All biobank processing stays on university infrastructure, with patient reference labels joined
-              only after the full predictions are locked.
+              Processing takes place on secure university infrastructure. Predictions will be locked before
+              comparison with the biobank’s reference assessments. This will test how well each method
+              transfers from TCGA to an independent patient population and slide collection.
             </p>
             <p class="thesis-results__note">Thesis and manuscript in preparation. Research software, not a clinical
               diagnostic tool.</p>
-            <a href="https://github.com/aamik/sarifa-pipeline" class="card__link">Public pipeline repository →</a>
+            <a href="https://github.com/aamik/sarifa-pipeline" target="_blank" rel="noopener noreferrer" class="card__link">Public pipeline repository →</a>
           </div>
 
         </div>
@@ -649,7 +652,7 @@
       <p>&copy; 2026 Aapo Mikkola · Built with <a href="https://vite.dev" target="_blank"
           rel="noopener noreferrer">Vite</a></p>
       <p class="footer__credit">Background: H&amp;E tissue section from the
-        <a href="https://www.cancer.gov/tcga">TCGA Research Network</a>,
+        <a href="https://www.cancer.gov/tcga" target="_blank" rel="noopener noreferrer">TCGA Research Network</a>,
         TCGA-COAD (colon adenocarcinoma). Heatmap overlay: illustrative interaction, not model output.
       </p>
     </div>

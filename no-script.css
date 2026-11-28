@@ -11,7 +11,7 @@ html:not(.js) .hero__role, html:not(.js) .hero__name,
 html:not(.js) .hero__desc, html:not(.js) .hero__cta {
   animation: none; opacity: 1; transform: none;
 }
-html:not(.js) [data-email-link], html:not(.js) [data-telegram-link] { display: none; }
+html:not(.js) [data-email-link], html:not(.js) [data-telegram-link], html:not(.js) .hero__hint { display: none; }
 @media (max-width: 768px) {
   html:not(.js) .nav__links {
     position: static; flex-direction: row; flex-wrap: wrap;
