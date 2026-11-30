@@ -229,11 +229,13 @@
           </div>
 
           <p class="thesis-feature__body">
-            <strong>In some patients, SARIFA appears in a single small focus. In others, annotated regions span hundreds of image tiles.</strong>
-            SARIFA occurs where tumour cells directly contact fat cells at the invasive edge of a tumour,
-            without an intervening layer of reactive tissue. It is
+            <strong>A small region at the edge of a colorectal tumour can carry information about a patient’s prognosis.</strong>
+            In a pattern called SARIFA, tumour cells touch fat cells directly, without an intervening layer
+            of reactive tissue. This finding is
             <a href="https://pubmed.ncbi.nlm.nih.gov/34638364/" target="_blank" rel="noopener noreferrer">associated with poorer cancer outcomes</a>.
-            The thesis examines how to detect SARIFA across this range and measure its extent on routine pathology slides.
+            In one patient, the only evidence may be a single focus on a gigapixel slide. In another,
+            annotated regions span hundreds of tiles. The challenge is to detect both from routine pathology
+            slides and show which tissue supports each patient’s prediction.
           </p>
 
           <p class="thesis-feature__body">
@@ -250,11 +252,11 @@
             </div>
             <div>
               <dt>10.5 million tiles</dt>
-              <dd>Uncapped TCGA tissue field</dd>
+              <dd>Tissue tiles scored across the TCGA cohort</dd>
             </div>
             <div>
-              <dt>Model comparison</dt>
-              <dd>Fixed top-1% pooling and learned attention</dd>
+              <dt>2,500+ patients</dt>
+              <dd>Independent Finnish biobank dataset</dd>
             </div>
           </dl>
 
@@ -324,16 +326,18 @@
           </div>
 
           <div class="thesis-feature__methods" data-reveal>
-            <h4 class="thesis-feature__methods-title">External Finnish biobank evaluation in progress</h4>
+            <h4 class="thesis-feature__methods-title">External evaluation in a Finnish biobank</h4>
             <p class="thesis-feature__body">
-              The external Finnish colorectal cancer dataset includes more than 2,500 patients.
-              Production scoring is underway for an initial cohort of 1,343. Both models process the
-              same tissue regions, using scanner resolution to match the physical scale used in training.
+              The Finnish dataset includes slides from more than 2,500 local colorectal cancer patients,
+              over twelve times the size of the TCGA cohort. The initial production cohort comprises
+              1,343 patients with slides from 2000 to 2015. It offers an independent test of whether
+              the methods transfer across patient populations, scanners and years of routine pathology practice.
             </p>
             <p class="thesis-feature__body">
-              Processing takes place on secure university infrastructure. Predictions will be locked before
-              comparison with the biobank’s reference assessments. This will test how well each method
-              transfers from TCGA to an independent patient population and slide collection.
+              Production scoring is underway on secure university high-performance computing infrastructure.
+              The initial run covers about 74 million tissue tiles. Both models score the same tissue at
+              a physical scale matched to training. Patient predictions will be locked before comparison
+              with the biobank’s reference assessments.
             </p>
             <p class="thesis-results__note">Thesis and manuscript in preparation. Research software, not a clinical
               diagnostic tool.</p>
