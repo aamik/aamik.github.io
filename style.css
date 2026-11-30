@@ -557,25 +557,25 @@ ul { list-style: none; }
   object-fit: cover;
   border-radius: 50%;
   border: 1.5px solid color-mix(in srgb, var(--ink) 12%, transparent);
-  opacity: 0.45;
-  filter: grayscale(55%) contrast(1.08);
-  transform: rotate(10deg);
-  transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1),
-    filter 0.5s ease, opacity 0.5s ease, box-shadow 0.5s ease;
+  opacity: 0.48;
+  filter: grayscale(40%) contrast(1.05);
+  transform: rotate(6deg);
+  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.6s ease, opacity 0.6s ease, box-shadow 0.6s ease;
   pointer-events: none;
 }
 [data-theme="dark"] .contact__accent {
   border-color: color-mix(in srgb, #fff 14%, transparent);
-  opacity: 0.4;
+  opacity: 0.42;
 }
 #contact:hover .contact__accent {
-  transform: rotate(-4deg) scale(1.22) translateY(-8px);
-  filter: grayscale(0%) contrast(1.15) saturate(1.15);
-  opacity: 0.95;
-  box-shadow: 0 12px 32px color-mix(in srgb, var(--accent-sci) 28%, transparent);
+  transform: rotate(0deg) scale(1.1) translateY(-4px);
+  filter: grayscale(0%) contrast(1.08) saturate(1.06);
+  opacity: 0.85;
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--accent-sci) 18%, transparent);
 }
 [data-theme="dark"] #contact:hover .contact__accent {
-  box-shadow: 0 0 32px color-mix(in srgb, var(--accent-sci) 40%, transparent);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--accent-sci) 26%, transparent);
 }
 
 .hero__cta {
