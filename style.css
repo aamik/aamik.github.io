@@ -819,12 +819,30 @@ ul { list-style: none; }
 
 /* ═══════════ PILLS ═══════════ */
 .skills-block {
-  display: grid; gap: 2.25rem; grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: grid;
+  column-gap: 2.25rem;
+  row-gap: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.skills-block > div {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span 3;
+  align-content: start;
   align-items: start;
 }
 .skills-langs { margin-top: 2.25rem; max-width: 480px; }
-@media (max-width: 900px) { .skills-block { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 600px) { .skills-block { grid-template-columns: 1fr; } }
+@media (max-width: 900px) {
+  .skills-block { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .skills-block .pill-grid { margin-bottom: 2.25rem; }
+  .skills-langs { margin-top: 0; }
+}
+@media (max-width: 600px) {
+  .skills-block { grid-template-columns: 1fr; row-gap: 2.25rem; }
+  .skills-block > div { display: block; grid-row: auto; }
+  .skills-block .pill-grid { margin-bottom: 0; }
+  .skills-langs { margin-top: 2.25rem; }
+}
 
 .pill-grid { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .pill {
