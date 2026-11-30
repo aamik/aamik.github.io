@@ -362,8 +362,8 @@ ul { list-style: none; }
 }
 
 .hero__content {
-  padding: 2rem 1.75rem 2rem clamp(2rem, 5vw, 4rem);
-  max-width: 540px;
+  padding: 2rem clamp(2rem, 5vw, 4rem);
+  max-width: 580px;
   position: relative;
   background: color-mix(in srgb, var(--bg-hero) 88%, transparent);
   backdrop-filter: blur(16px) saturate(150%);
@@ -618,7 +618,7 @@ ul { list-style: none; }
 }
 
 @media (max-width: 768px) {
-  .hero__content { padding-left: 2.5rem; padding-right: 1.25rem; max-width: 100%; }
+  .hero__content { padding-inline: 2.5rem; max-width: 100%; }
   .hero__role { font-size: clamp(0.95rem, 3.5vw, 1.2rem); }
   .hero__name { font-size: clamp(1.8rem, 6vw, 2.5rem); }
 }
@@ -805,17 +805,15 @@ ul { list-style: none; }
 .thesis-aim__title { font-family: var(--font-serif); font-size: var(--fs-body); font-weight: 600; color: var(--ink); margin-bottom: 0.3rem; }
 .thesis-aim__body { font-size: var(--fs-small); color: var(--ink-muted); line-height: 1.6; }
 
-.thesis-feature__methods { margin-top: 1.35rem; padding-top: 1.35rem; border-top: 1px solid var(--ruled-line); }
-.thesis-feature__methods-title { font-family: var(--font-serif); font-size: var(--fs-h3); font-weight: 600; color: var(--ink); margin-bottom: 0.65rem; }
+.thesis-feature__methods { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--ruled-line); }
+.thesis-feature__methods-title { font-family: var(--font-serif); font-size: var(--fs-h3); font-weight: 600; color: var(--ink); margin-bottom: 0.9rem; }
 .thesis-methods-grid {
-  display: grid; gap: 0.6rem;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: grid; gap: 0.85rem;
+  grid-template-columns: 1fr;
 }
-@media (max-width: 768px) {
-  .thesis-methods-grid { grid-template-columns: 1fr; }
-}
-.thesis-method { display: flex; align-items: flex-start; gap: 0.5rem; font-size: var(--fs-small); color: var(--ink-muted); line-height: 1.55; }
-.thesis-method__dot { flex-shrink: 0; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); margin-top: 0.4em; opacity: 0.5; }
+.thesis-method { display: flex; align-items: flex-start; gap: 0.75rem; font-size: var(--fs-body); color: var(--ink-muted); line-height: 1.72; }
+.thesis-method strong { color: var(--ink); font-weight: 600; }
+.thesis-method__dot { flex-shrink: 0; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-top: 0.68em; opacity: 0.7; }
 
 /* ═══════════ PILLS ═══════════ */
 .skills-block {
