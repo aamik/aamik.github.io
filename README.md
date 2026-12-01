@@ -34,17 +34,17 @@ Build-quality assessment and next steps: [Site review](docs/site-review.md).
 
 ### Visual Design
 - **4-color domain system**: Teal (AI/ML), Forest Green (Biomedical), Gold (Infrastructure), Purple (Analytical)
+- **Light default with dark mode**: Light theme by default; explicit dark-mode toggle is restored via an inline `<head>` script before first paint
 - **Notebook texture**: Ruled lines, margin lines, H&E stain colors, handwritten dates
-- **WSI canvas interaction**: TCGA-COAD tissue background with smooth, illustrative heatmap selection on pointer hover or touch; not model output
+- **WSI canvas interaction**: TCGA-COAD tissue background with smooth, illustrative heatmap selection on pointer hover or touch (with a subtle tap cue on touch devices); not model output
+- **Contact micrograph**: Circular confocal FLIP (Fluorescence Loss in Photobleaching) image from personal wet-lab work, credited in the footer
 - **Domain divider**: Four-colour gradient bar below the name
 
 ### Performance
 - **WebP hero image**: approximately 1.6 MB; original boundary-sensitive tissue selection with heatmap colours and a short opacity fade-in; canvas rests after the pointer leaves and the overlay fades, and stays static with reduced motion
-- **Gallery JPGs**: Lazy-loaded; individual sizes vary
-- **Small navigation icon**: Uses the existing 32px asset rather than the large PNG
-- **Lazy loading and async decoding** on gallery images
+- **Gallery JPGs**: Lazy-loaded, async-decoded, and stripped of EXIF/XMP metadata
+- **Compact secondary assets**: 29 KB WebP grain tile, 6.5 KB WebP contact micrograph, 3 KB navigation PNG, and a 1200×630 JPEG social preview (`og-card.jpg`)
 - **Chunked analysis** prepares the tissue grid in bounded slices; stationary selections are cached
-- **Smaller texture/icon** use a 29 KB WebP grain tile and a 3 KB navigation PNG
 
 ### Accessibility
 - Skip-to-content link
@@ -65,9 +65,9 @@ Build-quality assessment and next steps: [Site review](docs/site-review.md).
 - **robots.txt**: Requests that GPTBot, CCBot, anthropic-ai and Google-Extended do not crawl; this is not access control
 
 ### SEO
-- Open Graph + Twitter Card meta tags
+- Open Graph + Twitter Card (`summary_large_image` with `og-card.jpg`)
 - JSON-LD structured data (`Person` schema)
-- Semantic heading hierarchy
+- Semantic heading hierarchy and consistent `target="_blank" rel="noopener noreferrer"` on external links
 
 ## Development
 
@@ -90,15 +90,15 @@ npm run build
 ```
 
 ### Optional Build Variables
-- `VITE_EMAIL_B64` — Base64-encoded email address
-- `VITE_TELEGRAM` — Telegram URL
+- `VITE_EMAIL_B64` — Base64-encoded email address (GitHub Actions **Repository secret**)
+- `VITE_TELEGRAM` — Telegram URL (GitHub Actions **Repository secret**)
 
 If omitted, the corresponding contact links are removed from the rendered page. These links are also hidden without JavaScript; the GitHub contact link remains available.
 
-The deployment workflow runs `npm run check` before building. Browser and Lighthouse checks are documented in the site review; they are separate from these source checks.
+The deployment workflow (`.github/workflows/deploy.yml`) uses separate `build` and `deploy` jobs on Node 24 Pages actions (`configure-pages@v6`, `upload-pages-artifact@v5`, `deploy-pages@v5`), running `npm run check` before building and deploying `dist/`. Browser and Lighthouse checks are documented in the site review; they are separate from these source checks.
 
 ## License
 
 © 2026 Aapo Mikkola. All rights reserved for original site content.
 
-The tissue background is credited to the TCGA Research Network in the site footer.
+The tissue background is credited to the TCGA Research Network and the contact confocal FLIP micrograph is credited in the site footer.
