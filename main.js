@@ -34,9 +34,9 @@ function initMagicWand() {
   let offCanvas, offCtx;
   let grid; // Exact luminance values; tissue classification uses the same threshold.
   let threshold, visited, visitGeneration = 0;
-  // Enough space for four neighbors per cell at the maximum 14,000-cell touch fill.
-  const queue = new Int32Array(60001);
-  const distances = new Uint16Array(60001);
+  // Enough space for four neighbors per cell at the maximum ~16,320-cell touch fill.
+  const queue = new Int32Array(80001);
+  const distances = new Uint16Array(80001);
   const background = document.createElement('canvas');
   let backgroundDirty = true;
   let lastFill = -Infinity;
@@ -171,7 +171,7 @@ function initMagicWand() {
     if (++visitGeneration === 0xffffffff) { visited.fill(0); visitGeneration = 1; }
     const dwellMs = dwellStart > 0 ? performance.now() - dwellStart : 0;
     const dwellGrowth = dwellMs > DWELL_THRESHOLD ? Math.min((dwellMs - DWELL_THRESHOLD) / 75, 800) : 0;
-    const maxDist = 120 + Math.floor(dwellGrowth);
+    const maxDist = (touchActive ? 190 : 120) + Math.floor(dwellGrowth);
     // Restart the same random sequence for a seed: growing a stationary mask
     // extends the existing outline instead of choosing a new outline every tick.
     let randomState = ((sy * gridW + sx + 1) * 2654435761) >>> 0;
@@ -207,7 +207,7 @@ function initMagicWand() {
         const lum = grid[next];
         if ((lum < threshold) === targetIsTissue && Math.abs(lum - startLum) < tolerance) {
           visited[next] = visitGeneration;
-          if (random() > 0.1) {
+          if (random() > 0.1 && tail < queue.length) {
             queue[tail] = next;
             distances[tail++] = dist + 1;
           }
@@ -315,7 +315,7 @@ function initMagicWand() {
          const moved = Math.hypot(gx - selectionX, gy - selectionY) * cellScale > 4;
          const growth = dwellStart > 0 ? Math.max(0, Math.min((now - dwellStart - DWELL_THRESHOLD) / 75, 800)) : 0;
          // Grow in small steps, avoiding a fresh traversal for every frame.
-         const limit = (touchActive ? 1200 : 600) + Math.floor(growth * 16 / 120) * 120;
+         const limit = (touchActive ? 3600 : 600) + Math.floor(growth * 16 / 120) * 120;
          if (moved || limit !== selectionLimit) {
            if (moved) {
              // Keep a brief trail, rather than accumulating seconds of old selections.
@@ -324,7 +324,7 @@ function initMagicWand() {
            selection = [];
            if (moved) { selectionX = gx; selectionY = gy; }
            selectionLimit = limit;
-           triggerFloodFill(selectionX, selectionY, limit);
+           triggerFloodFill(selectionX, selectionY, limit, touchActive ? 68 : 50);
          } else {
            for (const id of selection) {
              const h = highlights.get(id);
