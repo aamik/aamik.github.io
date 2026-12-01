@@ -57,7 +57,7 @@ Build-quality assessment and next steps: [Site review](docs/site-review.md).
 
 ### Security & Privacy
 - **No backend, no cookies, no forms, no analytics**
-- **Email obfuscation**: Base64-encoded in env, decoded at runtime (`atob()`)
+- **Contact link obfuscation**: `VITE_EMAIL_B64` and `VITE_TELEGRAM` are encoded at Vite build time into XOR-masked byte arrays and reconstructed only inside a trusted user click event (`mailto:` and `t.me/` URLs are never written into the initial DOM)
 - **Frontend env is not secret**: `VITE_*` values are embedded into the built site if used
 - **CSP**: No Content-Security-Policy is currently configured
 - **Referrer policy**: `strict-origin-when-cross-origin` in HTML; GitHub Pages does not enforce the host-specific `_headers` file

@@ -500,21 +500,30 @@ document.addEventListener('DOMContentLoaded', () => {
     dateEl.textContent = `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
   }
 
-  // Inject contact links from env. Email is base64-encoded to deter scrapers.
-  const emailB64 = import.meta.env.VITE_EMAIL_B64;
-  if (emailB64) {
-    const email = atob(emailB64);
-    document.querySelectorAll('[data-email-link]').forEach(el => {
-      el.href = `mailto:${email}`;
-    });
-  }
-  hideIfMissing('[data-email-link]', emailB64);
+  // Reconstruct contact links only on a trusted user click; never inject them into the DOM on load.
+  const contactMask = [73, 19, 117, 42, 91, 163, 29, 211];
+  const decodeContact = data => {
+    const bytes = Uint8Array.from(data.slice().reverse(), (v, i) => v ^ contactMask[i % contactMask.length] ^ ((i * 13) & 0xff));
+    return new TextDecoder().decode(bytes);
+  };
+  const bindProtectedLink = (selector, data, open) => {
+    const present = Array.isArray(data) && data.length > 0;
+    if (present) {
+      document.querySelectorAll(selector).forEach(el => {
+        el.addEventListener('click', e => {
+          e.preventDefault();
+          if (!e.isTrusted) return;
+          open(decodeContact(data));
+        });
+      });
+    }
+    hideIfMissing(selector, present);
+  };
 
-  const telegram = import.meta.env.VITE_TELEGRAM;
-  if (telegram) {
-    document.querySelectorAll('[data-telegram-link]').forEach(el => {
-      el.href = telegram;
-    });
-  }
-  hideIfMissing('[data-telegram-link]', telegram);
+  bindProtectedLink('[data-email-link]', typeof __EMAIL_DATA__ !== 'undefined' ? __EMAIL_DATA__ : null, url => {
+    window.location.href = url;
+  });
+  bindProtectedLink('[data-telegram-link]', typeof __TELEGRAM_DATA__ !== 'undefined' ? __TELEGRAM_DATA__ : null, url => {
+    window.open(url, '_blank', 'noopener,noreferrer');
+  });
 });
