@@ -174,7 +174,8 @@ ul { list-style: none; }
   margin-bottom: 0.35rem;
 }
 .section__kicker--tech {
-  background: linear-gradient(90deg, var(--accent-tech) 0%, var(--accent-tech) 50%, var(--accent-infra) 75%, var(--accent-infra) 100%);
+  width: fit-content;
+  background: linear-gradient(90deg, var(--accent-tech) 0%, var(--accent-tech) 45%, var(--accent-infra) 78%, var(--accent-infra) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -193,12 +194,18 @@ ul { list-style: none; }
 .section__title--tech,
 .section__title--bio,
 .section__title--sci {
+  width: fit-content;
+  max-width: 100%;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 .section__title--tech {
-  background-image: linear-gradient(120deg, color-mix(in srgb, var(--accent-tech) 65%, var(--ink)) 0%, color-mix(in srgb, var(--accent-tech) 65%, var(--ink)) 50%, color-mix(in srgb, var(--accent-infra) 65%, var(--ink)) 75%, color-mix(in srgb, var(--accent-infra) 65%, var(--ink)) 100%);
+  background-image: linear-gradient(120deg,
+    color-mix(in srgb, var(--accent-tech) 68%, var(--ink)) 0%,
+    color-mix(in srgb, var(--accent-tech) 68%, var(--ink)) 38%,
+    color-mix(in srgb, var(--accent-infra) 85%, var(--ink)) 72%,
+    color-mix(in srgb, var(--accent-infra) 85%, var(--ink)) 100%);
 }
 .section__title--bio {
   background-image: linear-gradient(120deg, var(--accent-bio) 30%, var(--accent-bio));
